@@ -1,0 +1,68 @@
+@model WebApplicationOne.Models.CustomerModel
+
+<style>
+    .main-glass-card {
+        border: 1px solid rgba(148, 163, 184, 0.38);
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.09);
+        backdrop-filter: blur(18px) saturate(150%);
+        -webkit-backdrop-filter: blur(18px) saturate(150%);
+        box-shadow: 0 18px 44px rgba(0, 0, 0, 0.22),
+                    inset 0 1px 1px rgba(255, 255, 255, 0.16);
+        color: #f1f5f9;
+    }
+
+    .main-glass-card .form-control {
+        border: 1px solid rgba(148, 163, 184, 0.34);
+        background: rgba(10, 20, 38, 0.66);
+        color: #f1f5f9;
+    }
+
+    .main-glass-card .form-control:focus {
+        border-color: #60a5fa;
+        background: rgba(10, 20, 38, 0.82);
+        color: #f1f5f9;
+        box-shadow: 0 0 0 0.2rem rgba(59, 130, 246, 0.2);
+    }
+
+    .main-glass-card .form-control::placeholder {
+        color: #a9bad3;
+    }
+
+    .main-glass-card .form-label {
+        color: #dbeafe;
+        font-weight: 600;
+    }
+
+</style>
+
+<div class="container mt-4">
+    <h2 class="text-white">Welcome, @Model.FirstName @Model.LastName!</h2>
+
+    <div class="main-glass-card p-4 mt-4">
+        <form asp-action="SendBlastEmail" asp-controller="Home" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="senderFirstName" value="@Model.FirstName" />
+            <input type="hidden" name="senderLastName" value="@Model.LastName" />
+
+            <div class="mb-3">
+                <label for="messageText" class="form-label">Broadcast Message</label>
+                <textarea id="messageText"
+                          name="messageText"
+                          class="form-control"
+                          rows="4"
+                          placeholder="Please type in what you want to send every one"
+                          required></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Submit</button>
+        </form>
+
+        @if (TempData["EmailStatus"] != null)
+        {
+            <div class="alert alert-info mt-3 mb-0">
+                @TempData["EmailStatus"]
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,473 @@
+﻿@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@{
+    ViewData["Title"] = "Login";
+    var token = Antiforgery.GetAndStoreTokens(Context).RequestToken;
+    var accountCreatedMessage = TempData["AccountCreated"] as string;
+    var loginErrorMessage = TempData["LoginError"] as string;
+    var passwordResetMessage = TempData["PasswordReset"] as string;
+}
+
+<style>
+    .auth-wrapper {
+        position: relative;
+        z-index: 2;
+        min-height: 82vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem 1rem;
+        font-size: 14px;
+    }
+
+    /* Full Frosted Tidal Glass Card */
+    .auth-card {
+        box-sizing: border-box;
+        background: rgba(19, 34, 57, 0.72);
+        backdrop-filter: blur(14px) saturate(145%);
+        -webkit-backdrop-filter: blur(14px) saturate(145%);
+        border-radius: 18px;
+        border: 1px solid rgba(148, 163, 184, 0.38);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.38),
+                    inset 0 1px 1px rgba(255, 255, 255, 0.12);
+        padding: 1.5rem 1.75rem;
+        width: 100%;
+        max-width: 440px;
+        font-size: 14px;
+        animation: cardFadeUp 0.45s ease forwards;
+    }
+
+    .auth-card form {
+        width: 100%;
+    }
+
+    .auth-brand {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 0.75rem;
+        text-align: left;
+    }
+
+    .brand-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 38px;
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        background: #3478f6;
+        color: #ffffff;
+        font-size: 1.2rem;
+        box-shadow: 0 8px 18px rgba(37, 99, 235, 0.3);
+    }
+
+    .brand-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #f1f5f9;
+        letter-spacing: -0.02em;
+        margin: 0;
+    }
+
+    .brand-subtitle {
+        color: #cbd5e1;
+        font-size: 14px;
+        text-align: left;
+        margin: 0 0 1rem;
+    }
+
+    .auth-card label,
+    .auth-card .form-label {
+        color: #c6d6ee !important;
+        font-size: 14px !important;
+        font-weight: 600;
+    }
+
+    .auth-card .form-control {
+        box-sizing: border-box;
+        min-width: 0;
+        min-height: 42px;
+        padding: 0.5rem 1rem;
+        line-height: 1.5;
+        font-size: 14px !important;
+        background: rgba(10, 20, 38, 0.66) !important;
+        border: 1px solid rgba(148, 163, 184, 0.34) !important;
+        color: #f1f5f9 !important;
+        box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.18);
+    }
+
+    .auth-card form > .mb-3 > .form-control {
+        display: block;
+        width: 100%;
+    }
+
+    .auth-card .input-group {
+        display: flex;
+        width: 100%;
+    }
+
+    .auth-card .input-group > .form-control {
+        flex: 1 1 auto;
+        width: 1%;
+    }
+
+    .auth-card .form-control::placeholder {
+        color: #a9bad3 !important;
+        font-size: 14px !important;
+    }
+
+    .auth-card .form-control:focus {
+        background: rgba(10, 20, 38, 0.82) !important;
+        border-color: #60a5fa !important;
+        box-shadow: 0 0 0 0.2rem rgba(59, 130, 246, 0.2) !important;
+    }
+
+    .auth-card .input-group .btn,
+    .auth-card button[type="submit"] {
+        font-size: 14px !important;
+    }
+
+    .auth-card .input-group .btn {
+        min-height: 42px;
+        background: rgba(30, 48, 73, 0.88) !important;
+        border: 1px solid rgba(148, 163, 184, 0.34) !important;
+        border-left: none !important;
+        color: #dbeafe !important;
+    }
+
+    .auth-card .input-group .btn:hover {
+        background: rgba(51, 77, 111, 0.95) !important;
+        color: #ffffff !important;
+    }
+
+    .auth-card form > .mb-3 {
+        margin-bottom: 0.75rem !important;
+    }
+
+    .auth-card form > .mb-4 {
+        margin-bottom: 0.9rem !important;
+    }
+
+    .divider-text {
+        display: flex;
+        align-items: center;
+        text-align: center;
+        color: #cbd5e1;
+        font-size: 14px;
+        font-weight: 500;
+        margin: 0.9rem 0 0.7rem;
+    }
+
+    .divider-text::before,
+    .divider-text::after {
+        content: "";
+        flex: 1;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.36);
+    }
+
+    .divider-text span {
+        padding: 0 0.75rem;
+    }
+
+    .create-account-btn,
+    .whatsapp-share-btn,
+    .facebook-share-btn,
+    .snapchat-share-btn {
+        display: block;
+        width: 100%;
+        padding: 0.58rem 1rem;
+        border-radius: 10px;
+        border: 1px solid rgba(148, 163, 184, 0.38);
+        background: rgba(38, 58, 88, 0.58);
+        backdrop-filter: blur(10px);
+        color: #e2e8f0;
+        font-weight: 600;
+        font-size: 14px;
+        text-align: center;
+        text-decoration: none;
+        transition: all 0.22s ease;
+    }
+
+    .whatsapp-share-row {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        margin-bottom: 0.65rem;
+    }
+
+    .facebook-share-row {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        margin-bottom: 0.65rem;
+    }
+
+    .snapchat-share-row {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+    }
+
+    .whatsapp-share-row .whatsapp-share-btn,
+    .facebook-share-row .facebook-share-btn,
+    .snapchat-share-row .snapchat-share-btn {
+        flex: 1;
+    }
+
+    .whatsapp-logo-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 46px;
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        border: 1px solid #25d366;
+        background: #25d366;
+        color: #ffffff;
+        box-shadow: 0 8px 18px rgba(37, 211, 102, 0.24);
+    }
+
+    .whatsapp-logo-badge svg {
+        width: 26px;
+        height: 26px;
+    }
+
+    .facebook-logo-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 46px;
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        border: 1px solid #1877f2;
+        background: #1877f2;
+        color: #ffffff;
+        box-shadow: 0 8px 18px rgba(24, 119, 242, 0.24);
+    }
+
+    .facebook-logo-badge svg {
+        width: 26px;
+        height: 26px;
+    }
+
+    .snapchat-logo-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 46px;
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        border: 1px solid #fffc00;
+        background: #fffc00;
+        color: #101010;
+        box-shadow: 0 8px 18px rgba(255, 252, 0, 0.18);
+    }
+
+    .snapchat-logo-badge svg {
+        width: 28px;
+        height: 28px;
+    }
+
+    .create-account-btn:hover,
+    .whatsapp-share-btn:hover,
+    .facebook-share-btn:hover,
+    .snapchat-share-btn:hover {
+        background: rgba(59, 130, 246, 0.24);
+        border-color: #60a5fa;
+        color: #ffffff;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(37, 99, 235, 0.22);
+    }
+
+    .whatsapp-icon {
+        width: 1.5rem;
+        height: 1.5rem;
+        margin-right: 0.45rem;
+        color: #25d366;
+        vertical-align: -0.35em;
+    }
+
+    .seller-invite {
+        margin-top: 1rem;
+        padding-top: 0.9rem;
+        border-top: 1px solid rgba(148, 163, 184, 0.28);
+        text-align: center;
+    }
+
+    .seller-invite p {
+        color: #cbd5e1;
+        font-size: 14px;
+        margin: 0 0 0.65rem;
+    }
+
+    @@keyframes cardFadeUp {
+        from {
+            opacity: 0;
+            transform: translateY(16px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .auth-wrapper {
+            min-height: auto;
+            align-items: flex-start;
+            padding: 0.75rem 0.5rem;
+        }
+
+        .auth-card {
+            padding: 1.25rem 1rem;
+        }
+
+        .brand-title {
+            min-width: 0;
+            font-size: 1rem;
+            overflow-wrap: anywhere;
+        }
+    }
+</style>
+
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="auth-brand">
+            <div class="brand-badge">🛍️</div>
+            <h1 class="brand-title">A&M MarketPlace</h1>
+        </div>
+        <p class="brand-subtitle">Sign in to manage orders, track deliveries, or open your store</p>
+
+        @if (!string.IsNullOrEmpty(passwordResetMessage))
+        {
+            <div class="alert alert-success py-2 px-3 small mb-3 border-0 shadow-sm" role="alert">
+                @passwordResetMessage
+            </div>
+        }
+
+        <div id="react-login-root"
+             data-token="@token"
+             data-created="@accountCreatedMessage"
+             data-error="@loginErrorMessage">
+            @if (!string.IsNullOrEmpty(accountCreatedMessage))
+            {
+                <div class="alert alert-success py-2 px-3 small mb-3 border-0 shadow-sm" role="alert">
+                    ✓ @accountCreatedMessage
+                </div>
+            }
+
+            @if (!string.IsNullOrEmpty(loginErrorMessage))
+            {
+                <div class="alert alert-danger py-2 px-3 small mb-3 border-0 shadow-sm" role="alert">
+                    @loginErrorMessage
+                </div>
+            }
+
+            <form asp-controller="Home" asp-action="LoginAttempt" method="post" class="mx-auto text-start" style="max-width: 400px">
+                @Html.AntiForgeryToken()
+
+                <div class="mb-3">
+                    <label for="Username" class="form-label fw-semibold small mb-1">Username</label>
+                    <input type="text"
+                           id="Username"
+                           name="Username"
+                           placeholder="Enter your username"
+                           autocomplete="username"
+                           class="form-control py-2 px-3"
+                           style="border-radius: 10px"
+                           required />
+                </div>
+
+                <div class="mb-4">
+                    <label for="Password" class="form-label fw-semibold small mb-1">Password</label>
+                    <div class="input-group">
+                        <input type="password"
+                               id="Password"
+                               name="Password"
+                               placeholder="Enter your password"
+                               autocomplete="current-password"
+                               class="form-control py-2 px-3"
+                               style="border-top-left-radius: 10px; border-bottom-left-radius: 10px; border-right: none"
+                               required />
+                        <button type="button"
+                                class="btn btn-outline-secondary px-3 fw-medium"
+                                style="border-top-right-radius: 10px; border-bottom-right-radius: 10px; border-left: none"
+                                onclick="const input = document.getElementById('Password'); const visible = input.type === 'password'; input.type = visible ? 'text' : 'password'; this.textContent = visible ? 'Hide' : 'Show'">
+                            Show
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold" style="border-radius: 12px">
+                    Sign In
+                </button>
+            </form>
+        </div>
+
+        <div class="text-center mt-3">
+            <a asp-controller="Home" asp-action="ForgotPassword" class="text-info">Forgot password?</a>
+        </div>
+
+        <div class="divider-text">
+            <span>New to our marketplace?</span>
+        </div>
+
+        <a asp-controller="Home" asp-action="Create" class="create-account-btn">
+            Create an Account
+        </a>
+
+        <div class="seller-invite">
+            <p>Know someone interested in selling?</p>
+            <div class="whatsapp-share-row">
+                <span class="whatsapp-logo-badge" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="currentColor" focusable="false">
+                        <path d="M20.1 11.7A8.1 8.1 0 0 1 8.3 18l-4.4.9 1-4.3a8.1 8.1 0 1 1 15.2-2.9Zm-8.2-6.5A6.5 6.5 0 0 0 6 11.6c0 1.2.3 2.3.9 3.3l.2.3-.6 2.5 2.6-.5.3.2a6.5 6.5 0 1 0 2.5-12.2Zm3.8 8.2c-.2-.1-1.2-.6-1.4-.7-.2-.1-.3-.1-.5.1l-.6.7c-.1.2-.3.2-.5.1a5.3 5.3 0 0 1-2.6-2.3c-.1-.2 0-.4.1-.5l.4-.5c.1-.2.1-.3 0-.5l-.6-1.4c-.2-.4-.4-.3-.5-.3h-.4c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.8 2.6 1 2.6.7 3.1.7.5-.1 1.6-.6 1.8-1.3.2-.6.2-1.2.2-1.3-.2-.1-.3-.2-.5-.3Z" />
+                    </svg>
+                </span>
+                <a class="whatsapp-share-btn"
+                   href="https://wa.me/"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   onclick="this.href = 'https://wa.me/?text=' + encodeURIComponent(window.location.href)">
+                    Share this page on WhatsApp
+                </a>
+            </div>
+            <div class="facebook-share-row">
+                <span class="facebook-logo-badge" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="currentColor" focusable="false">
+                        <path d="M13.5 21v-8h2.7l.4-3h-3.1V8.1c0-.9.3-1.5 1.6-1.5H16.7V3.9c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3V10H7.3v3H10v8h3.5Z" />
+                    </svg>
+                </span>
+                <a class="facebook-share-btn"
+                   href="https://www.facebook.com/sharer/sharer.php"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   onclick="this.href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(window.location.href)">
+                    Share this page on Facebook
+                </a>
+            </div>
+            <div class="snapchat-share-row">
+                <span class="snapchat-logo-badge" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="0.5" stroke-linejoin="round" focusable="false">
+                        <path d="M12 3.2c-2.7 0-4.7 1.9-4.7 4.5v1.1c0 1.1-.5 1.8-1.2 2.5-.5.5-.9.9-.7 1.5.2.7.9.8 1.5.9.5.1.8.3 1.1.7.3.5.7.8 1.3.9.6.1 1.1.4 1.1 1.1 0 .4-.3.7-.6.9-.4.2-.8.4-.8.8 0 .5.6.7 1.2.7.7 0 1.3-.3 1.8-.3s1.1.3 1.8.3c.6 0 1.2-.2 1.2-.7 0-.4-.4-.6-.8-.8-.3-.2-.6-.5-.6-.9 0-.7.5-1 1.1-1.1.6-.1 1-.4 1.3-.9.3-.4.6-.6 1.1-.7.6-.1 1.3-.2 1.5-.9.2-.6-.2-1-.7-1.5-.7-.7-1.2-1.4-1.2-2.5V7.7c0-2.6-2-4.5-4.7-4.5Zm-5.1 9.1c-.2-.1-.4-.2-.5-.4-.1-.1.1-.4.3-.6.7-.6 1.3-1.4 1.3-2.5V7.7c0-2.2 1.7-3.8 4-3.8s4 1.6 4 3.8v1.1c0 1.1.6 1.9 1.3 2.5.2.2.4.5.3.6-.1.2-.3.3-.5.4-.7.2-1.2.4-1.6 1-.2.3-.5.5-.9.6-.9.2-1.6.7-1.6 1.6 0 .7.4 1.2.9 1.5.2.1.3.2.3.3-.1.1-.4.2-.7.2-.6 0-1.1-.3-1.7-.3s-1.1.3-1.7.3c-.3 0-.6-.1-.7-.2 0-.1.1-.2.3-.3.5-.3.9-.8.9-1.5 0-.9-.7-1.4-1.6-1.6-.4-.1-.7-.3-.9-.6-.4-.6-.9-.8-1.6-1Z" />
+                    </svg>
+                </span>
+                <a class="snapchat-share-btn"
+                   href="https://www.snapchat.com/scan"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   onclick="this.href = 'https://www.snapchat.com/scan?attachmentUrl=' + encodeURIComponent(window.location.href)">
+                    Share this page on Snapchat
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script type="module" vite-src="~/src/main.tsx"></script>
+}

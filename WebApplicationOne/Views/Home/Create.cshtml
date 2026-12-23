@@ -1,0 +1,442 @@
+@model WebApplicationOne.Models.CustomerModel
+
+@{
+    ViewData["Title"] = "Create Account";
+}
+
+<style>
+    .fancy-input {
+        border-radius: 10px;
+        border: 1.5px solid #dee2e6;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.04);
+        transition: all 0.2s ease-in-out;
+    }
+
+    .fancy-input:hover {
+        border-color: #86b7fe;
+    }
+
+    .fancy-input:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.15);
+    }
+
+    .password-input-group .form-floating {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .password-input-group .fancy-input {
+        border-top-right-radius: 0;
+        border-bottom-right-radius: 0;
+    }
+
+    .password-toggle {
+        border: 1.5px solid #dee2e6;
+        border-left: 0;
+        border-radius: 0 10px 10px 0;
+        background: #f8fafc;
+        color: #475569;
+    }
+
+    .password-toggle:hover {
+        background: #e9f1fb;
+        color: #1e3a5f;
+    }
+
+    select.fancy-input {
+        cursor: pointer;
+    }
+
+    /* Fancy Animated Account Type Buttons */
+    .account-type-btn {
+        position: relative;
+        overflow: hidden;
+        border-radius: 14px;
+        border: 2px solid #dee2e6;
+        background: #ffffff;
+        color: #212529;
+        padding: 1.1rem 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+                    box-shadow 0.25s ease,
+                    border-color 0.25s ease,
+                    background 0.25s ease,
+                    color 0.25s ease;
+    }
+
+    /* Shimmer sweep on hover */
+    .account-type-btn::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+            120deg,
+            transparent,
+            rgba(255, 255, 255, 0.45),
+            transparent
+        );
+        transition: left 0.55s ease;
+    }
+
+    .account-type-btn:hover::before {
+        left: 100%;
+    }
+
+    .account-type-btn:hover {
+        transform: translateY(-4px);
+        border-color: #0d6efd;
+        box-shadow: 0 10px 20px rgba(13, 110, 253, 0.15);
+    }
+
+    .account-type-btn:active {
+        transform: translateY(-1px) scale(0.98);
+    }
+
+    /* Selected / Active State */
+    .account-type-btn.active {
+        background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+        border-color: #0d6efd;
+        color: #ffffff;
+        transform: translateY(-3px);
+        box-shadow: 0 10px 24px rgba(13, 110, 253, 0.35);
+    }
+
+    .account-type-btn .role-icon {
+        display: block;
+        font-size: 1.5rem;
+        margin-bottom: 0.25rem;
+        transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .account-type-btn:hover .role-icon,
+    .account-type-btn.active .role-icon {
+        transform: scale(1.18);
+    }
+
+    .account-type-btn .role-sub {
+        display: block;
+        font-size: 0.78rem;
+        font-weight: 400;
+        opacity: 0.75;
+    }
+
+    .account-type-btn.active .role-sub {
+        opacity: 0.92;
+    }
+
+    /* Smooth Reveal Animation for the Form */
+    @@keyframes slideFadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(14px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .reveal-form {
+        animation: slideFadeIn 0.35s ease forwards;
+    }
+
+    .create-account-heading {
+        color: #f1f5f9;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+    }
+
+    .account-type-heading {
+        color: #e2e8f0;
+        font-size: 1rem;
+        text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    #accountTypeSection {
+        padding: 1rem;
+        border: 1px solid rgba(148, 163, 184, 0.38);
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.09);
+        backdrop-filter: blur(18px) saturate(150%);
+        -webkit-backdrop-filter: blur(18px) saturate(150%);
+        box-shadow: 0 18px 44px rgba(0, 0, 0, 0.22),
+                    inset 0 1px 1px rgba(255, 255, 255, 0.16);
+    }
+
+    #registrationForm {
+        padding: 1.25rem;
+        border: 1px solid rgba(148, 163, 184, 0.38);
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.09);
+        backdrop-filter: blur(18px) saturate(150%);
+        -webkit-backdrop-filter: blur(18px) saturate(150%);
+        box-shadow: 0 18px 44px rgba(0, 0, 0, 0.22),
+                    inset 0 1px 1px rgba(255, 255, 255, 0.16);
+    }
+
+    #registrationForm .form-floating label {
+        color: #475569;
+    }
+
+    #registrationForm .field-validation-error {
+        color: #fecaca;
+        font-weight: 600;
+    }
+</style>
+
+
+<div class="container mt-4" style="max-width: 600px;">
+    <h1 class="display-6 mb-3 create-account-heading">Create Account</h1>
+    <hr style="border-color: rgba(226, 232, 240, 0.35);" />
+
+    <!-- Step 1: Account Type Selection -->
+      <div id="accountTypeSection" class="mb-4">
+        <p class="fw-bold mb-2 account-type-heading">Choose Your Account Type</p>
+        <div class="d-flex gap-3">
+            <button type="button" id="btnBuyer" class="account-type-btn w-50 text-center">
+                <span class="role-icon">🛍️</span>
+                <span>Buyer</span>
+                <span class="role-sub">Browse &amp; shop items</span>
+            </button>
+            <button type="button" id="btnSeller" class="account-type-btn w-50 text-center">
+                <span class="role-icon">🏪</span>
+                <span>Seller</span>
+                <span class="role-sub">Open &amp; manage a store</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Step 2: Hidden Form Fields -->
+    <form id="registrationForm" action="/Home/Accountcreation" method="post" autocomplete="off"
+          style="display: @(ViewData.ModelState.IsValid ? "none" : "block");">
+        @Html.AntiForgeryToken()
+
+        <!-- Stores the selected account type ("Buyer" or "Seller") -->
+        <input asp-for="AccountType" type="hidden" />
+
+        <div class="row g-2 mb-3">
+            <div class="col-md-6">
+                <div class="form-floating">
+                    <input asp-for="UserName" autocomplete="off" class="form-control fancy-input" placeholder=" " required />
+                    <label asp-for="UserName">User Name *</label>
+                </div>
+                <span asp-validation-for="UserName" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <div class="input-group password-input-group">
+                    <div class="form-floating">
+                        <input asp-for="Password" type="password" autocomplete="new-password" class="form-control fancy-input" placeholder=" " required />
+                        <label asp-for="Password">Password *</label>
+                    </div>
+                    <button type="button"
+                            id="togglePassword"
+                            class="btn password-toggle"
+                            aria-controls="Password"
+                            aria-label="Show password"
+                            aria-pressed="false">
+                        Show
+                    </button>
+                </div>
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <!-- Seller-Only Field: Store Name -->
+        <div id="storeNameSection" class="mb-3" style="display: none;">
+            <div class="form-floating">
+                <input asp-for="StoreName" type="text" autocomplete="off" class="form-control fancy-input" placeholder=" " />
+                <label for="StoreName">Store Name *</label>
+            </div>
+        </div>
+
+        <div class="row g-2 mb-3">
+            <div class="col-md-6">
+                <div class="form-floating">
+                    <input asp-for="FirstName" autocomplete="off" class="form-control fancy-input" placeholder=" " required />
+                    <label asp-for="FirstName">First Name *</label>
+                </div>
+                <span asp-validation-for="FirstName" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <div class="form-floating">
+                    <input asp-for="LastName" autocomplete="off" class="form-control fancy-input" placeholder=" " required />
+                    <label asp-for="LastName">Last Name *</label>
+                </div>
+                <span asp-validation-for="LastName" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <div class="form-floating">
+                <input asp-for="Email" type="email" autocomplete="off" class="form-control fancy-input" placeholder=" " />
+                <label asp-for="Email">Email *</label>
+            </div>
+            <span asp-validation-for="Email" class="text-danger small"></span>
+        </div>
+
+        <div class="mb-3">
+            <div class="form-floating">
+                <input asp-for="PhoneNumber" type="tel" autocomplete="off" class="form-control fancy-input" placeholder=" " />
+                <label asp-for="PhoneNumber">Phone Number *</label>
+            </div>
+            <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+        </div>
+
+        <div class="mb-3">
+            <div class="form-floating">
+                <input asp-for="StreetAddress" autocomplete="off" class="form-control fancy-input" placeholder=" " />
+                <label asp-for="StreetAddress">Address</label>
+            </div>
+        </div>
+
+        <div class="row g-2 mb-3">
+            <div class="col-md-5">
+                <div class="form-floating">
+                    <input asp-for="City" autocomplete="off" class="form-control fancy-input" placeholder=" " />
+                    <label asp-for="City">City</label>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-floating">
+                    <select asp-for="State" autocomplete="off" class="form-select fancy-input" aria-label="State">
+                        <option value="" selected>--</option>
+                        <option value="AL">AL - Alabama</option>
+                        <option value="AK">AK - Alaska</option>
+                        <option value="AZ">AZ - Arizona</option>
+                        <option value="AR">AR - Arkansas</option>
+                        <option value="CA">CA - California</option>
+                        <option value="CO">CO - Colorado</option>
+                        <option value="CT">CT - Connecticut</option>
+                        <option value="DE">DE - Delaware</option>
+                        <option value="DC">DC - District of Columbia</option>
+                        <option value="FL">FL - Florida</option>
+                        <option value="GA">GA - Georgia</option>
+                        <option value="HI">HI - Hawaii</option>
+                        <option value="ID">ID - Idaho</option>
+                        <option value="IL">IL - Illinois</option>
+                        <option value="IN">IN - Indiana</option>
+                        <option value="IA">IA - Iowa</option>
+                        <option value="KS">KS - Kansas</option>
+                        <option value="KY">KY - Kentucky</option>
+                        <option value="LA">LA - Louisiana</option>
+                        <option value="ME">ME - Maine</option>
+                        <option value="MD">MD - Maryland</option>
+                        <option value="MA">MA - Massachusetts</option>
+                        <option value="MI">MI - Michigan</option>
+                        <option value="MN">MN - Minnesota</option>
+                        <option value="MS">MS - Mississippi</option>
+                        <option value="MO">MO - Missouri</option>
+                        <option value="MT">MT - Montana</option>
+                        <option value="NE">NE - Nebraska</option>
+                        <option value="NV">NV - Nevada</option>
+                        <option value="NH">NH - New Hampshire</option>
+                        <option value="NJ">NJ - New Jersey</option>
+                        <option value="NM">NM - New Mexico</option>
+                        <option value="NY">NY - New York</option>
+                        <option value="NC">NC - North Carolina</option>
+                        <option value="ND">ND - North Dakota</option>
+                        <option value="OH">OH - Ohio</option>
+                        <option value="OK">OK - Oklahoma</option>
+                        <option value="OR">OR - Oregon</option>
+                        <option value="PA">PA - Pennsylvania</option>
+                        <option value="RI">RI - Rhode Island</option>
+                        <option value="SC">SC - South Carolina</option>
+                        <option value="SD">SD - South Dakota</option>
+                        <option value="TN">TN - Tennessee</option>
+                        <option value="TX">TX - Texas</option>
+                        <option value="UT">UT - Utah</option>
+                        <option value="VT">VT - Vermont</option>
+                        <option value="VA">VA - Virginia</option>
+                        <option value="WA">WA - Washington</option>
+                        <option value="WV">WV - West Virginia</option>
+                        <option value="WI">WI - Wisconsin</option>
+                        <option value="WY">WY - Wyoming</option>
+                    </select>
+                    <label asp-for="State">State</label>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-floating">
+                    <input asp-for="ZipCode" type="number" autocomplete="off" class="form-control fancy-input" placeholder=" " />
+                    <label asp-for="ZipCode">Zip Code</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="mb-4">
+            <div class="form-floating">
+                <input asp-for="Country" autocomplete="off" class="form-control fancy-input" placeholder=" " />
+                <label asp-for="Country">Country</label>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold" style="border-radius: 10px;">Create Account</button>
+    </form>
+</div>
+
+
+
+@section Scripts 
+{
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const btnBuyer = document.getElementById('btnBuyer');
+            const btnSeller = document.getElementById('btnSeller');
+            const registrationForm = document.getElementById('registrationForm');
+            const accountTypeInput = document.getElementById('AccountType');
+            const storeNameSection = document.getElementById('storeNameSection');
+            const storeNameInput = document.getElementById('StoreName');
+            const passwordInput = document.getElementById('Password');
+            const togglePassword = document.getElementById('togglePassword');
+
+            function selectAccountType(type) {
+                if (registrationForm.style.display === 'none') {
+                    registrationForm.style.display = 'block';
+                    registrationForm.classList.add('reveal-form');
+                }
+
+                accountTypeInput.value = type;
+
+                if (type === 'Buyer') {
+                    btnBuyer.classList.add('active');
+                    btnSeller.classList.remove('active');
+
+                    storeNameSection.style.display = 'none';
+                    storeNameInput.required = false;
+                    storeNameInput.value = '';
+                } else {
+                    btnSeller.classList.add('active');
+                    btnBuyer.classList.remove('active');
+
+                    storeNameSection.style.display = 'block';
+                    storeNameSection.classList.add('reveal-form');
+                    storeNameInput.required = true;
+                }
+            }
+
+            btnBuyer.addEventListener('click', function () {
+                selectAccountType('Buyer');
+            });
+
+            btnSeller.addEventListener('click', function () {
+                selectAccountType('Seller');
+            });
+
+            if (registrationForm.style.display !== 'none' && accountTypeInput.value) {
+                selectAccountType(accountTypeInput.value);
+            }
+
+            togglePassword.addEventListener('click', function () {
+                const isPasswordHidden = passwordInput.type === 'password';
+                passwordInput.type = isPasswordHidden ? 'text' : 'password';
+                togglePassword.textContent = isPasswordHidden ? 'Hide' : 'Show';
+                togglePassword.setAttribute('aria-label', isPasswordHidden ? 'Hide password' : 'Show password');
+                togglePassword.setAttribute('aria-pressed', String(isPasswordHidden));
+            });
+        });
+    </script>
+}
