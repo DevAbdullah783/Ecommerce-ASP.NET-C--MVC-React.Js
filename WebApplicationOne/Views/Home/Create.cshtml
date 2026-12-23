@@ -186,6 +186,16 @@
         color: #fecaca;
         font-weight: 600;
     }
+
+    #registrationForm #username-status.username-status-available {
+        color: #39ff14;
+        font-weight: 700;
+    }
+
+    #registrationForm #username-status.username-status-unavailable {
+        color: #ff1744;
+        font-weight: 700;
+    }
 </style>
 
 
@@ -225,6 +235,7 @@
                     <label asp-for="UserName">User Name *</label>
                 </div>
                 <span asp-validation-for="UserName" class="text-danger small"></span>
+                <span id="username-status" class="form-text" aria-live="polite"></span>
             </div>
             <div class="col-md-6">
                 <div class="input-group password-input-group">
@@ -437,6 +448,66 @@
                 togglePassword.setAttribute('aria-label', isPasswordHidden ? 'Hide password' : 'Show password');
                 togglePassword.setAttribute('aria-pressed', String(isPasswordHidden));
             });
+            const usernameInput = document.getElementById("UserName");
+            const statusText = document.getElementById("username-status");
+            let usernameCheckController;
+
+            usernameInput?.addEventListener("input", async () => {
+                usernameCheckController?.abort();
+
+                const username = usernameInput.value.trim();
+                if (!username) {
+                    usernameCheckController = undefined;
+                    statusText.textContent = "";
+                    statusText.className = "form-text";
+                    return;
+                }
+
+                const requestController = new AbortController();
+                usernameCheckController = requestController;
+                let timedOut = false;
+                const timeoutId = window.setTimeout(() => {
+                    timedOut = true;
+                    requestController.abort();
+                }, 10000);
+
+                statusText.textContent = "Checking username...";
+                statusText.className = "form-text";
+
+                try {
+                    const response = await fetch(
+                        `/api/customers/check-username?username=${encodeURIComponent(username)}`,
+                        { signal: requestController.signal });
+                    if (!response.ok) {
+                        throw new Error(`Username check failed with status ${response.status}.`);
+                    }
+
+                    const data = await response.json();
+                    if (requestController !== usernameCheckController) {
+                        return;
+                    }
+
+                    statusText.textContent = data.available
+                        ? "Username is available"
+                        : "Username is already taken";
+                    statusText.className = data.available
+                        ? "form-text username-status-available"
+                        : "form-text username-status-unavailable";
+                } catch (error) {
+                    if (requestController.signal.aborted && !timedOut) {
+                        return;
+                    }
+
+                    statusText.textContent = timedOut
+                        ? "Username check timed out. Please try again."
+                        : "Unable to check username right now.";
+                    statusText.className = "form-text username-status-unavailable";
+                    console.error("Username availability check failed.", error);
+                } finally {
+                    window.clearTimeout(timeoutId);
+                }
+            });
+
         });
     </script>
 }

@@ -159,3 +159,4 @@
 /Users/abdullah/WebApplicationOne/WebApplicationOne/obj/Debug/net10.0/compressed/ub90dj4xnl-{0}-oac3tpjvn5-oac3tpjvn5.gz
 /Users/abdullah/WebApplicationOne/WebApplicationOne/obj/Debug/net10.0/compressed/cpu2qocohm-{0}-7gl9q47oup-7gl9q47oup.gz
 /Users/abdullah/WebApplicationOne/WebApplicationOne/bin/Debug/net10.0/Azure.Identity.Broker.dll
+/Users/abdullah/WebApplicationOne/WebApplicationOne/obj/Debug/net10.0/WebApplicationOne.sourcelink.json
