@@ -10,10 +10,11 @@
 using System;
 using System.Reflection;
 
+[assembly: Microsoft.Extensions.Configuration.UserSecrets.UserSecretsIdAttribute("7a928ca3-1746-40c1-900c-6f017b0c3b4a")]
 [assembly: System.Reflection.AssemblyCompanyAttribute("WebApplicationOne")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+a402cd98e46ddbd34d9714f64d11a04d52538188")]
 [assembly: System.Reflection.AssemblyProductAttribute("WebApplicationOne")]
 [assembly: System.Reflection.AssemblyTitleAttribute("WebApplicationOne")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

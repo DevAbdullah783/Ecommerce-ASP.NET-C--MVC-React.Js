@@ -12,6 +12,7 @@
 /Users/abdullah/WebApplicationOne/WebApplicationOne/bin/Release/net10.0/publish/WebApplicationOne.pdb
 /Users/abdullah/WebApplicationOne/WebApplicationOne/bin/Release/net10.0/publish/Azure.Core.dll
 /Users/abdullah/WebApplicationOne/WebApplicationOne/bin/Release/net10.0/publish/Azure.Identity.dll
+/Users/abdullah/WebApplicationOne/WebApplicationOne/bin/Release/net10.0/publish/Azure.Identity.Broker.dll
 /Users/abdullah/WebApplicationOne/WebApplicationOne/bin/Release/net10.0/publish/MailKit.dll
 /Users/abdullah/WebApplicationOne/WebApplicationOne/bin/Release/net10.0/publish/Microsoft.Bcl.AsyncInterfaces.dll
 /Users/abdullah/WebApplicationOne/WebApplicationOne/bin/Release/net10.0/publish/Microsoft.Data.SqlClient.dll
