@@ -1,6 +1,6 @@
 # Abdullah's Web Application — Full-Stack E-Commerce Platform
 
-A full-stack e-commerce web application built with **ASP.NET Core MVC (.NET 10)**, **React**, **TypeScript**, and **Azure SQL Database**, deployed live on **Microsoft Azure App Service**.
+A full-stack e-commerce web application built with **ASP.NET Core MVC & Web API (.NET 10)**, **React**, **TypeScript**, and **Azure SQL Database**, deployed live on **Microsoft Azure App Service**.
 
 🔗 **Live Demo:** [https://aaa-befscqhadqabgufm.indiasouthcentral-01.azurewebsites.net](https://aaa-befscqhadqabgufm.indiasouthcentral-01.azurewebsites.net)
 
@@ -9,6 +9,7 @@ A full-stack e-commerce web application built with **ASP.NET Core MVC (.NET 10)*
 ## ✨ Key Features
 
 * **Dual-Role Account Registration (Buyer & Seller):** Dynamic account creation flow featuring smooth CSS keyframe animations and conditional form validation (requiring a `StoreName` exclusively for Seller accounts).
+* **Real-Time Username Availability REST API:** Dedicated `[ApiController]` endpoint (`GET /api/customers/check-username`) paired with asynchronous `fetch()` validation on the registration form to verify username availability against Azure SQL without page reloads.
 * **Modern Authentication UI:** Custom React + TypeScript login interface (`LoginForm.tsx`) styled with a responsive "Tidal Glass" glassmorphism design, password visibility toggle, and anti-forgery token protection.
 * **Cloud Database Persistence:** Full CRUD integration with Azure SQL Database via Entity Framework Core (`AppDbContext`), storing and validating customer profiles and account types.
 * **Automated Email Notifications:** Integrated SMTP email delivery using MailKit with externalized credentials.
@@ -18,11 +19,19 @@ A full-stack e-commerce web application built with **ASP.NET Core MVC (.NET 10)*
 
 ## 🛠️ Tech Stack
 
-* **Backend:** ASP.NET Core MVC (.NET 10), C#, Entity Framework Core, MailKit
-* **Frontend:** React, TypeScript, Vite, Razor Views (`.cshtml`), Bootstrap 5, HTML5, CSS3, JavaScript
+* **Backend:** ASP.NET Core MVC & RESTful Web API (`[ApiController]`), .NET 10, C#, Entity Framework Core, MailKit
+* **Frontend:** React, TypeScript, Vite, Razor Views (`.cshtml`), Bootstrap 5, HTML5, CSS3, JavaScript (`fetch` API)
 * **Database:** Azure SQL Database
 * **Cloud & DevOps:** Microsoft Azure App Service (Linux), Azure Cloud Shell, Azure CLI, Microsoft Entra ID (`Azure.Identity` / `Azure.Identity.Broker`)
 * **Tools & Version Control:** Visual Studio Code (macOS), Git, GitHub
+
+---
+
+## 🔌 REST API Endpoints
+
+| Method | Endpoint | Description | Responses |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/customers/check-username?username={value}` | Asynchronously checks if a username is available in Azure SQL before form submission. | `200 OK` (`{"username": "...", "available": true}`), `400 Bad Request` |
 
 ---
 
@@ -31,21 +40,22 @@ A full-stack e-commerce web application built with **ASP.NET Core MVC (.NET 10)*
 ```text
 WebApplicationOne/
 ├── Controllers/
-│   └── HomeController.cs        # Handles routing, login validation, account creation, and SMTP emails
+│   ├── HomeController.cs            # Handles MVC routing, login validation, account creation, and SMTP emails
+│   └── CustomersApiController.cs    # REST API ([ApiController]) for real-time username availability checks
 ├── Data/
-│   └── AppDbContext.cs          # Entity Framework Core database context
+│   └── AppDbContext.cs              # Entity Framework Core database context
 ├── Models/
-│   └── CustomerModel.cs         # Data annotations & schema for Buyer/Seller accounts
+│   └── CustomerModel.cs             # Data annotations & schema for Buyer/Seller accounts
 ├── Views/
 │   ├── Home/
-│   │   ├── Index.cshtml         # Landing page
-│   │   ├── Login.cshtml         # Hosts the React login root & anti-forgery tokens
-│   │   └── Create.cshtml        # Animated Buyer/Seller registration view
+│   │   ├── Index.cshtml             # Landing page
+│   │   ├── Login.cshtml             # Hosts the React login root & anti-forgery tokens
+│   │   └── Create.cshtml            # Animated Buyer/Seller registration view with live API username check
 │   └── Shared/
-│       └── _Layout.cshtml       # Shared layout & Tidal Glass styling
-├── ClientApp/                   # React + TypeScript + Vite frontend components
-├── appsettings.json             # Clean configuration template (no secrets committed)
-└── Program.cs                   # Service registration, EF Core setup, and middleware pipeline
+│       └── _Layout.cshtml           # Shared layout & Tidal Glass styling
+├── ClientApp/                       # React + TypeScript + Vite frontend components
+├── appsettings.json                 # Clean configuration template (no secrets committed)
+└── Program.cs                       # Service registration, EF Core setup, and middleware pipeline
 ```
 
 ---
@@ -60,8 +70,8 @@ WebApplicationOne/
 ### Setup Steps
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com
-   cd YOUR-REPO-NAME/WebApplicationOne
+   git clone https://github.com/DevAbdullah783/Ecommerce-ASP.NET-C--MVC-React.Js.git
+   cd Ecommerce-ASP.NET-C--MVC-React.Js/WebApplicationOne
    ```
 
 2. **Configure local secrets using .NET User Secrets:**
