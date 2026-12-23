@@ -1,2 +1,18 @@
-# Ecommerce-ASP.NET-C--MVC-React.Js
-Full-stack e-commerce web app built with ASP.NET Core MVC (.NET 10), React, TypeScript, Vite, Bootstrap, HTML5/CSS3, Entity Framework Core, and Azure SQL Database. Configured via Azure Cloud Shell &amp; Azure CLI, and deployed onto Azure App Service with Microsoft Entra ID authentication, MailKit SMTP email integration, and .NET User Secrets.
+cat << 'EOF' >> .gitignore
+
+# React / Vite / Node
+node_modules/
+**/node_modules/
+dist/
+.vite/
+
+# Local Secret & Environment Overrides
+appsettings.Development.json
+**/appsettings.Development.json
+.env
+.env.local
+
+# macOS & VS Code
+.DS_Store
+.vscode/
+EOF
